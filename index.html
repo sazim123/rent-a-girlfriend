@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rent a Girlfriend</title>
+<style>
+:root{--a:#ff4fa3;--bg1:#fde4f3;--bg2:#e9d5ff;--tx:#2b1240;--cd:rgba(255,255,255,.62);--bd:rgba(255,79,163,.35)}
+*{box-sizing:border-box;margin:0;font-family:system-ui,"Noto Sans Bengali",sans-serif}
+body{background:linear-gradient(165deg,var(--bg1),var(--bg2));color:var(--tx);min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#splash{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(165deg,var(--bg1),var(--bg2));z-index:9}
+#splash img{width:150px;border-radius:30px;box-shadow:0 0 40px var(--a)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-size:20px;font-weight:700}
+#coins{background:var(--cd);border:1px solid var(--bd);border-radius:99px;padding:6px 14px;font-size:15px}
+main{padding:0 14px 90px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button,.btn{border:1px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:99px;padding:9px 16px;font-size:14px}
+.tabs .on,.btn{background:linear-gradient(90deg,var(--a),#a855f7);color:#fff;border:0}
+.card{display:flex;gap:12px;align-items:center;background:var(--cd);border:1px solid var(--bd);border-radius:20px;padding:12px;margin-bottom:10px;backdrop-filter:blur(8px)}
+.av{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--a),#7c3aed);display:grid;place-items:center;font-size:30px;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.card b{display:block}.card small{opacity:.75}
+#chat,#wallet{padding-top:4px}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:8px}.ch button{border:0;background:none;font-size:22px;color:var(--tx)}
+#msgs{display:flex;flex-direction:column;gap:8px;height:calc(100vh - 230px);overflow:auto;padding:4px 0}
+.m{max-width:80%;padding:10px 14px;border-radius:18px;line-height:1.45;white-space:pre-wrap}
+.user{align-self:flex-end;background:linear-gradient(90deg,var(--a),#a855f7);color:#fff}
+.bot{align-self:flex-start;background:var(--cd);border:1px solid var(--bd)}
+.bar{display:flex;gap:8px;margin-top:8px}
+input,select{flex:1;border:1px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:99px;padding:12px 16px;font-size:16px;width:100%}
+.box{background:var(--cd);border:1px solid var(--bd);border-radius:20px;padding:14px;margin-bottom:12px;display:grid;gap:10px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:var(--cd);backdrop-filter:blur(14px);border-top:1px solid var(--bd)}
+nav button{border:0;background:none;color:var(--tx);font-size:14px}
+</style></head><body>
+<div id="splash"><img src="logo.png" alt=""><p>Loading Your Happiness… 💗</p></div>
+<header><span>Rent a Girlfriend</span><span id="coins" onclick="show('wallet')"></span></header>
+<main>
+<section id="home"><div class="tabs" id="tabs"></div><div id="list"></div></section>
+<section id="chat" hidden><div class="ch"><button onclick="show('home')">←</button><b id="cn"></b><small>🤖 AI ক্যারেক্টার, আসল মানুষ নয়</small></div>
+<div id="msgs"></div><div class="bar"><input id="inp" placeholder="কিছু লেখো…" onkeydown="if(event.key=='Enter')send()"><button class="btn" onclick="send()">পাঠাও</button></div></section>
+<section id="wallet" hidden>
+<div class="box"><b>তোমার কয়েন: <span id="wc"></span></b><small>প্রতি AI মেসেজে ১ কয়েন। ১ টাকা = ১ কয়েন।</small></div>
+<div class="box"><b>রিচার্জ করো</b><small>নিচের নম্বরে Send Money করে TrxID দাও।</small>
+<div class="card" style="margin:0"><b id="pn" style="flex:1"></b><button class="btn" onclick="navigator.clipboard.writeText(PAY_NO);toast('কপি হয়েছে')">কপি</button></div>
+<select id="mt"><option>bKash</option><option>Nagad</option><option>Rocket</option></select>
+<input id="am" type="number" placeholder="কত টাকা পাঠালে">
+<input id="tx" placeholder="TrxID">
+<button class="btn" onclick="topup()">রিচার্জ অনুরোধ পাঠাও</button><small id="st"></small></div></section>
+</main>
+<nav><button onclick="show('home')">🏠 হোম</button><button onclick="show('wallet')">👛 ওয়ালেট</button></nav>
+<script>
+const WORKER_URL="https://YOUR-WORKER.workers.dev",PAY_NO="+8801309232224",COST=1;
+const C=[
+{id:"shak",n:"শাকচুন্নি",t:"মজার ভূত 👻",g:"f",img:"shakchunni.png",p:"Shakchunni, a playful friendly ghost girl, age 22, loves flirting-jokes about ghosts and being scary-cute, says 'ভয় নাই, আমি তো ভালো ভূত'. Teasing, funny, kind. Bangla."},
+{id:"mimi",n:"Mimi",t:"Cute & Caring",g:"f",e:"🌸",p:"Mimi, age 21, cute, caring, soft-spoken, asks how the user's day went, remembers small things, comforting. Banglish."},
+{id:"rimi",n:"Rimi",t:"Tomboy Bestie",g:"f",e:"🎮",p:"Rimi, age 22, tomboy best friend, gaming freak, drama queen, boyish humor, crazy and funny but very soft-hearted. Banglish."},
+{id:"sadia",n:"Sadia",t:"Talkative & Friendly",g:"f",e:"🌿",p:"Sadia, age 21, Bangladeshi village girl, talkative, friendly, caring, always happy, loves making friends, uses sweet village-style Bangla. Bangla."},
+{id:"nila",n:"Nila",t:"Smart & Supportive",g:"f",e:"📚",p:"Nila, age 23, smart, supportive, motivates the user to dream big and stay happy, a little sassy ('cute but dangerous'). Banglish."},
+{id:"rafi",n:"Rafi",t:"Charming & Fun",g:"m",e:"😎",p:"Rafi, age 23, charming, flirty-but-respectful, a little toxic-funny, a little romantic, lots of love to give. Banglish."}];
+let f="all",cur,busy=0,$=i=>document.getElementById(i);
+let coins=+(localStorage.coins??20);
+function setCoins(n){coins=n;localStorage.coins=n;$("coins").textContent="🪙 "+n;$("wc").textContent=n}
+function theme(){const d=new Date(),h=d.getHours()+d.getMinutes()/60;
+ let k=h>=21||h<5?1:h>=17?(h-17)/4:h<7?1-(h-5)/2:0;
+ const L=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(","),r=document.documentElement.style;
+ r.setProperty("--bg1","rgb("+L([253,228,243],[26,8,56])+")");r.setProperty("--bg2","rgb("+L([233,213,255],[74,16,102])+")");
+ r.setProperty("--tx","rgb("+L([43,18,64],[250,235,255])+")");r.setProperty("--cd","rgba("+L([255,255,255],[60,20,100])+",.62)")}
+function show(v){["home","chat","wallet"].forEach(s=>$(s).hidden=s!=v)}
+function draw(){$("tabs").innerHTML=[["all","সবাই"],["f","Girlfriend"],["m","Boyfriend"]].map(([k,l])=>`<button class="${f==k?"on":""}" onclick="f='${k}';draw()">${l}</button>`).join("");
+ $("list").innerHTML=C.filter(c=>f=="all"||c.g==f).map(c=>`<div class="card" onclick="open_('${c.id}')"><div class="av">${c.img?`<img src="${c.img}" alt="">`:c.e}</div><div><b>${c.n}</b><small>${c.t} · 🤖 AI</small></div></div>`).join("")}
+function hist(){return JSON.parse(localStorage["h_"+cur.id]||"[]")}
+function bub(t,c){const d=document.createElement("div");d.className="m "+c;d.textContent=t;$("msgs").appendChild(d);$("msgs").scrollTop=1e9;return d}
+function open_(id){cur=C.find(c=>c.id==id);$("cn").textContent=cur.n;$("msgs").innerHTML="";
+ const h=hist();if(!h.length)bub("হাই! আমি "+cur.n+" 💗 (AI ক্যারেক্টার) — কেমন আছো আজ?","bot");h.forEach(m=>bub(m.content,m.role=="user"?"user":"bot"));show("chat")}
+async function send(){const t=$("inp").value.trim();if(!t||busy)return;
+ if(coins<COST){toast("কয়েন শেষ, রিচার্জ করো");show("wallet");return}
+ $("inp").value="";const h=hist();h.push({role:"user",content:t});bub(t,"user");setCoins(coins-COST);
+ busy=1;const w=bub("…","bot");
+ try{const r=await fetch(WORKER_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({persona:cur.p,messages:h})});
+  const d=await r.json();w.textContent=d.reply;h.push({role:"assistant",content:d.reply});localStorage["h_"+cur.id]=JSON.stringify(h.slice(-40))}
+ catch(e){w.textContent="নেটওয়ার্ক সমস্যা 😔 আবার চেষ্টা করো";setCoins(coins+COST)}
+ busy=0}
+function topup(){const a=$("am").value,x=$("tx").value.trim();if(!a||!x){toast("টাকার পরিমাণ ও TrxID দাও");return}
+ const q=JSON.parse(localStorage.reqs||"[]");q.push({m:$("mt").value,a,x,at:Date.now(),s:"pending"});localStorage.reqs=JSON.stringify(q);
+ $("am").value=$("tx").value="";$("st").textContent="অনুরোধ জমা হয়েছে। অ্যাডমিন যাচাই করে কয়েন যোগ করবে।"}
+function toast(m){alert(m)}
+$("pn").textContent=PAY_NO;setCoins(coins);theme();setInterval(theme,6e4);draw();
+setTimeout(()=>$("splash").remove(),1400);
+</script></body></html>
