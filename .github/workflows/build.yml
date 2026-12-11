@@ -9,6 +9,13 @@ jobs:
         with: {node-version: 20}
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
+      - name: Prepare web files
+        run: |
+          mkdir -p www
+          for f in index.html logo.png shakchunni.png; do
+            if [ -f "$f" ]; then cp "$f" www/; fi
+          done
+          ls -R www
       - run: npm install
       - run: npx cap add android
       - run: npx cap sync android
