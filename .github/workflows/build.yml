@@ -1,23 +1,52 @@
 name: Build APK
 on: [workflow_dispatch, push]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with: {node-version: 20}
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
-      - name: Prepare web files
+      - name: Use newest zip, delete older zips
         run: |
-          mkdir -p www
-          for f in index.html logo.png shakchunni.png; do
-            if [ -f "$f" ]; then cp "$f" www/; fi
+          newest=""; nt=0
+          for z in *.zip; do
+            [ -f "$z" ] || continue
+            t=$(git log -1 --format=%ct -- "$z")
+            if [ "${t:-0}" -gt "$nt" ]; then nt=$t; newest="$z"; fi
           done
+          if [ -n "$newest" ]; then unzip -o "$newest"; fi
+          for z in *.zip; do
+            [ -f "$z" ] || continue
+            if [ "$z" != "$newest" ]; then git rm -q "$z"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git commit -m "Remove old zip files"
+            git push
+          fi
+          if [ -f config.js ]; then cp config.js www/config.js; fi
           ls -R www
       - run: npm install
       - run: npx cap add android
+      - name: Set app icon
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          R=android/app/src/main/res
+          rm -rf $R/mipmap-anydpi-v26
+          for s in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d=${s%%:*}; z=${s##*:}
+            for n in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              convert www/logo.png -resize ${z}x${z} $R/mipmap-$d/$n.png
+            done
+          done
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
