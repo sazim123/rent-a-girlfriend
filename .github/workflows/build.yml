@@ -33,9 +33,16 @@ jobs:
             git push
           fi
           if [ -f config.js ]; then cp config.js www/config.js; fi
+          echo "window.APP_VER=${{ github.run_number }};" > www/version.js
+          mkdir -p ~/.android
+          if [ -f debug.keystore ]; then cp debug.keystore ~/.android/debug.keystore; fi
           ls -R www
       - run: npm install
       - run: npx cap add android
+      - name: Set version
+        run: |
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
       - name: Set app icon
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
@@ -47,6 +54,10 @@ jobs:
               convert www/logo.png -resize ${z}x${z} $R/mipmap-$d/$n.png
             done
           done
+      - name: Set splash
+        run: |
+          convert -size 1080x1920 gradient:'#fde4f3-#e9d5ff' \( www/logo.png -resize 420x420 \) -gravity center -composite splash.png
+          find android/app/src/main/res -name 'splash*.png' -exec cp splash.png {} \;
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
